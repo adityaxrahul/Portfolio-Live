@@ -13,24 +13,33 @@ export default function SplitHeading({
   const containerRef = useRef(null)
 
   useEffect(() => {
-    if (reducedMotion || !containerRef.current) return
+    const el = containerRef.current
+    if (!el) return
+    const chars = el.querySelectorAll('.split-char')
+    if (!chars.length) return
+
+    if (reducedMotion) {
+      gsap.set(chars, { opacity: 1, y: 0 })
+      return
+    }
 
     const ctx = gsap.context(() => {
-      const chars = containerRef.current.querySelectorAll('.split-char')
-      if (!chars.length) return
-
-      gsap.from(chars, {
-        y: 28,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.022,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top 85%',
-          once: true,
-        },
-      })
+      gsap.fromTo(
+        chars,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.015,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 96%',
+            once: true,
+          },
+        }
+      )
     }, containerRef)
 
     return () => ctx.revert()

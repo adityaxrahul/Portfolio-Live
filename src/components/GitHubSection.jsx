@@ -36,7 +36,7 @@ export default function GitHubSection({ reducedMotion }) {
     <section
       id="github"
       ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
+      className="section-surface z-[8] mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
     >
       <div className="mb-4 flex items-center gap-3">
         <span className="h-[1px] w-8 bg-gradient-to-r from-blue-500 to-red-500" />

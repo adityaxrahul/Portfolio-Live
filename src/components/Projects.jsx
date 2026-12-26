@@ -157,6 +157,7 @@ export default function Projects({ reducedMotion, isLowPower = false }) {
           end: () =>
             `+=${Math.max(200, track.scrollWidth - section.clientWidth + 48)}`,
           pin: true,
+          pinSpacing: true,
           scrub: 0.7,
           invalidateOnRefresh: true,
           anticipatePin: 1,
@@ -184,6 +185,7 @@ export default function Projects({ reducedMotion, isLowPower = false }) {
       })
     })
 
+    requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => mm.revert()
   }, [reducedMotion, filteredProjects])
 
@@ -191,7 +193,7 @@ export default function Projects({ reducedMotion, isLowPower = false }) {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative overflow-hidden py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16"
+      className="section-surface z-[5] overflow-hidden py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16"
     >
       <div className="heavy-glow pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-blue-600/15 blur-[140px]" />
       <div className="heavy-glow pointer-events-none absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-violet-600/15 blur-[140px]" />

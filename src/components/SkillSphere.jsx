@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { SPHERE_SKILLS } from '../data'
 
-export default function SkillSphere({ reducedMotion, isLowPower = false }) {
+export default function SkillSphere({
+  reducedMotion,
+  isLowPower = false,
+  theme = 'dark',
+}) {
   const wrapperRef = useRef(null)
   const canvasRef = useRef(null)
   const nodesRef = useRef([])
@@ -32,12 +36,13 @@ export default function SkillSphere({ reducedMotion, isLowPower = false }) {
       renderer.setSize(size, size)
       container.appendChild(renderer.domElement)
 
+      const isLight = theme === 'light'
       const geo = new THREE.IcosahedronGeometry(1.35, 1)
       const mat = new THREE.MeshBasicMaterial({
-        color: '#7c3aed',
+        color: isLight ? '#4338ca' : '#7c3aed',
         wireframe: true,
         transparent: true,
-        opacity: 0.18,
+        opacity: isLight ? 0.3 : 0.18,
       })
       const mesh = new THREE.Mesh(geo, mat)
       scene.add(mesh)
@@ -100,7 +105,7 @@ export default function SkillSphere({ reducedMotion, isLowPower = false }) {
       disposed = true
       cleanup()
     }
-  }, [reducedMotion, isLowPower])
+  }, [reducedMotion, isLowPower, theme])
 
   useEffect(() => {
     const wrapper = wrapperRef.current

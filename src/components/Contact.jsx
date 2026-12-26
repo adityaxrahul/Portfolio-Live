@@ -12,6 +12,7 @@ export default function Contact({
   hasResume,
   reducedMotion,
   isLowPower = false,
+  theme = 'dark',
 }) {
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
@@ -21,18 +22,22 @@ export default function Contact({
     if (reducedMotion || !contentRef.current) return
 
     const ctx = gsap.context(() => {
-      gsap.from(contentRef.current.children, {
-        y: 28,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 78%',
-          once: true,
-        },
-      })
+      gsap.fromTo(
+        contentRef.current.children,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 92%',
+            once: true,
+          },
+        }
+      )
     }, sectionRef)
 
     return () => ctx.revert()
@@ -52,9 +57,13 @@ export default function Contact({
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative overflow-hidden border-t theme-border pt-24 pb-12 sm:pt-32"
+      className="section-surface z-[9] overflow-hidden border-t theme-border pt-24 pb-12 sm:pt-32"
     >
-      <ParticleField reducedMotion={reducedMotion} isLowPower={isLowPower} />
+      <ParticleField
+        reducedMotion={reducedMotion}
+        isLowPower={isLowPower}
+        theme={theme}
+      />
 
       <div className="pointer-events-none absolute left-1/3 top-0 h-96 w-96 rounded-full bg-blue-600/15 blur-[150px]" />
       <div className="pointer-events-none absolute right-1/4 bottom-0 h-96 w-96 rounded-full bg-red-600/15 blur-[150px]" />

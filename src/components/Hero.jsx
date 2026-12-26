@@ -132,6 +132,7 @@ export default function Hero({
           firstLoaded = true
           setFramesReady(true)
           drawFrame(0)
+          requestAnimationFrame(() => ScrollTrigger.refresh())
         } else if (i === currentFrameRef.current) {
           drawFrame(i)
         }
@@ -206,6 +207,7 @@ export default function Hero({
           start: 'top top',
           end: '+=200%',
           pin: true,
+          pinSpacing: true,
           scrub: 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,

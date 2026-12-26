@@ -34,7 +34,7 @@ export default function Education({ reducedMotion }) {
     <section
       id="education"
       ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
+      className="section-surface z-[6] mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
     >
       <div className="mb-4 flex items-center gap-3">
         <span className="h-[1px] w-8 bg-gradient-to-r from-violet-500 to-blue-500" />

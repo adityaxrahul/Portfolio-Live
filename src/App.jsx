@@ -1,19 +1,18 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import About from './components/About'
+import WhatIDo from './components/WhatIDo'
+import Skills from './components/Skills'
+import Projects from './components/Projects'
+import Education from './components/Education'
+import Journey from './components/Journey'
+import GitHubSection from './components/GitHubSection'
+import Contact from './components/Contact'
 import CursorGlow from './components/CursorGlow'
-
-const About = lazy(() => import('./components/About'))
-const WhatIDo = lazy(() => import('./components/WhatIDo'))
-const Skills = lazy(() => import('./components/Skills'))
-const Projects = lazy(() => import('./components/Projects'))
-const Education = lazy(() => import('./components/Education'))
-const Journey = lazy(() => import('./components/Journey'))
-const GitHubSection = lazy(() => import('./components/GitHubSection'))
-const Contact = lazy(() => import('./components/Contact'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -95,6 +94,21 @@ export default function App() {
     }
   }, [])
 
+  // Refresh ScrollTrigger after fonts, images, and resize settle
+  useEffect(() => {
+    const refresh = () => {
+      ScrollTrigger.sort()
+      ScrollTrigger.refresh()
+    }
+    document.fonts?.ready?.then(refresh)
+    window.addEventListener('load', refresh)
+    window.addEventListener('resize', refresh)
+    return () => {
+      window.removeEventListener('load', refresh)
+      window.removeEventListener('resize', refresh)
+    }
+  }, [])
+
   useEffect(() => {
     const bar = progressRef.current
     if (!bar) return
@@ -159,7 +173,7 @@ export default function App() {
           ],
         },
         {
-          duration: 520,
+          duration: 560,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         }
@@ -168,7 +182,28 @@ export default function App() {
   }
 
   return (
-    <div className="theme-surface min-h-[100svh]">
+    <div className="theme-surface relative min-h-[100svh]">
+      {/* Lavender-peach drifting gradient blobs in light mode */}
+      <div
+        aria-hidden="true"
+        className="light-blobs pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div
+          className="blob-drift-a absolute -left-32 top-24 h-[420px] w-[420px] rounded-full blur-[120px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(167,139,250,0.28) 0%, rgba(196,181,253,0.12) 60%, transparent 100%)',
+          }}
+        />
+        <div
+          className="blob-drift-b absolute -right-28 top-1/2 h-[440px] w-[440px] rounded-full blur-[130px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(251,146,60,0.2) 0%, rgba(244,114,182,0.18) 55%, transparent 100%)',
+          }}
+        />
+      </div>
+
       <div
         aria-hidden="true"
         className="film-grain pointer-events-none fixed inset-0 z-[45]"
@@ -197,31 +232,36 @@ export default function App() {
         reducedMotion={reducedMotion}
       />
 
-      <main>
+      <main className="relative z-[1]">
         <Hero
           hasFrames={assets.hasFrames}
           hasPhoto={assets.hasPhoto}
           reducedMotion={reducedMotion}
           isLowPower={isLowPower}
         />
-        <Suspense fallback={null}>
-          <About reducedMotion={reducedMotion} />
-          <WhatIDo reducedMotion={reducedMotion} isLowPower={isLowPower} />
-          <Skills reducedMotion={reducedMotion} isLowPower={isLowPower} />
-          <Projects reducedMotion={reducedMotion} isLowPower={isLowPower} />
-          <Education reducedMotion={reducedMotion} />
-          <Journey reducedMotion={reducedMotion} />
-          <GitHubSection reducedMotion={reducedMotion} />
-        </Suspense>
-      </main>
-
-      <Suspense fallback={null}>
-        <Contact
-          hasResume={assets.hasResume}
+        <About reducedMotion={reducedMotion} />
+        <WhatIDo
           reducedMotion={reducedMotion}
           isLowPower={isLowPower}
+          theme={theme}
         />
-      </Suspense>
+        <Skills
+          reducedMotion={reducedMotion}
+          isLowPower={isLowPower}
+          theme={theme}
+        />
+        <Projects reducedMotion={reducedMotion} isLowPower={isLowPower} />
+        <Education reducedMotion={reducedMotion} />
+        <Journey reducedMotion={reducedMotion} />
+        <GitHubSection reducedMotion={reducedMotion} />
+      </main>
+
+      <Contact
+        hasResume={assets.hasResume}
+        reducedMotion={reducedMotion}
+        isLowPower={isLowPower}
+        theme={theme}
+      />
     </div>
   )
 }

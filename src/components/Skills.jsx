@@ -11,7 +11,11 @@ import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export default function Skills({ reducedMotion, isLowPower = false }) {
+export default function Skills({
+  reducedMotion,
+  isLowPower = false,
+  theme = 'dark',
+}) {
   const sectionRef = useRef(null)
   const topRowRef = useRef(null)
   const bottomRowRef = useRef(null)
@@ -77,7 +81,7 @@ export default function Skills({ reducedMotion, isLowPower = false }) {
     <section
       id="skills"
       ref={sectionRef}
-      className="relative overflow-hidden py-24 sm:py-32"
+      className="section-surface z-[4] overflow-hidden py-24 sm:py-32"
     >
       <div className="pointer-events-none absolute left-1/4 top-1/3 h-80 w-80 rounded-full bg-blue-600/10 blur-[140px]" />
       <div className="pointer-events-none absolute right-1/4 bottom-1/4 h-80 w-80 rounded-full bg-violet-600/10 blur-[140px]" />
@@ -104,7 +108,11 @@ export default function Skills({ reducedMotion, isLowPower = false }) {
           </div>
 
           <div className="lg:col-span-5">
-            <SkillSphere reducedMotion={reducedMotion} isLowPower={isLowPower} />
+            <SkillSphere
+              reducedMotion={reducedMotion}
+              isLowPower={isLowPower}
+              theme={theme}
+            />
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 export default function ParticleField({
   reducedMotion,
   isLowPower = false,
+  theme = 'dark',
   className = '',
 }) {
   const containerRef = useRef(null)
@@ -45,11 +46,18 @@ export default function ParticleField({
 
       const positions = new Float32Array(count * 3)
       const colors = new Float32Array(count * 3)
-      const palette = [
-        new THREE.Color('#2563eb'),
-        new THREE.Color('#7c3aed'),
-        new THREE.Color('#dc2626'),
-      ]
+      const isLight = theme === 'light'
+      const palette = isLight
+        ? [
+            new THREE.Color('#4338ca'),
+            new THREE.Color('#6d28d9'),
+            new THREE.Color('#be185d'),
+          ]
+        : [
+            new THREE.Color('#2563eb'),
+            new THREE.Color('#7c3aed'),
+            new THREE.Color('#dc2626'),
+          ]
 
       for (let i = 0; i < count; i++) {
         positions[i * 3] = (Math.random() - 0.5) * 12
@@ -67,11 +75,11 @@ export default function ParticleField({
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
 
       const material = new THREE.PointsMaterial({
-        size: isMobile ? 0.06 : 0.048,
+        size: isMobile ? 0.065 : 0.052,
         vertexColors: true,
         transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
+        opacity: isLight ? 0.55 : 0.72,
+        blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
         depthWrite: false,
       })
 
@@ -152,7 +160,7 @@ export default function ParticleField({
       disposed = true
       cleanup()
     }
-  }, [reducedMotion, isLowPower])
+  }, [reducedMotion, isLowPower, theme])
 
   return (
     <div

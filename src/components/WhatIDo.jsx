@@ -82,7 +82,11 @@ function FlipCard({ item, idx, reducedMotion }) {
   )
 }
 
-export default function WhatIDo({ reducedMotion, isLowPower = false }) {
+export default function WhatIDo({
+  reducedMotion,
+  isLowPower = false,
+  theme = 'dark',
+}) {
   const sectionRef = useRef(null)
   const gridRef = useRef(null)
 
@@ -90,18 +94,22 @@ export default function WhatIDo({ reducedMotion, isLowPower = false }) {
     if (reducedMotion || !gridRef.current) return
 
     const ctx = gsap.context(() => {
-      gsap.from(gridRef.current.children, {
-        y: 34,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.12,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 76%',
-          once: true,
-        },
-      })
+      gsap.fromTo(
+        gridRef.current.children,
+        { y: 30, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      )
     }, sectionRef)
 
     return () => ctx.revert()
@@ -111,9 +119,13 @@ export default function WhatIDo({ reducedMotion, isLowPower = false }) {
     <section
       id="what-i-do"
       ref={sectionRef}
-      className="relative overflow-hidden py-24 sm:py-32"
+      className="section-surface z-[3] overflow-hidden py-24 sm:py-32"
     >
-      <ParticleField reducedMotion={reducedMotion} isLowPower={isLowPower} />
+      <ParticleField
+        reducedMotion={reducedMotion}
+        isLowPower={isLowPower}
+        theme={theme}
+      />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-4 flex items-center gap-3">

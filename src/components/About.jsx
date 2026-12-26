@@ -24,44 +24,62 @@ export default function About({ reducedMotion }) {
   useEffect(() => {
     if (reducedMotion) return
 
+    const isDesktop = window.innerWidth >= 768
     const ctx = gsap.context(() => {
-      gsap.from(sectionRef.current, {
-        clipPath: 'inset(6% 0% 0% 0%)',
-        opacity: 0.75,
-        duration: 0.8,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 85%',
-          once: true,
+      gsap.fromTo(
+        sectionRef.current,
+        {
+          y: 20,
+          opacity: 0.6,
+          filter: isDesktop ? 'blur(8px)' : 'none',
         },
-      })
+        {
+          y: 0,
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.75,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      )
 
-      gsap.from(linesRef.current.filter(Boolean), {
-        y: 28,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.09,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 72%',
-          once: true,
-        },
-      })
-
-      if (cardRef.current) {
-        gsap.from(cardRef.current, {
-          y: 36,
-          opacity: 0,
-          duration: 0.85,
+      gsap.fromTo(
+        linesRef.current.filter(Boolean),
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 72%',
+            start: 'top 82%',
             once: true,
           },
-        })
+        }
+      )
+
+      if (cardRef.current) {
+        gsap.fromTo(
+          cardRef.current,
+          { y: 30, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        )
       }
     }, sectionRef)
 
@@ -72,7 +90,7 @@ export default function About({ reducedMotion }) {
     <section
       id="about"
       ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
+      className="section-surface z-[2] mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
     >
       <div className="mb-4 flex items-center gap-3">
         <span className="h-[1px] w-8 bg-gradient-to-r from-blue-500 to-violet-500" />

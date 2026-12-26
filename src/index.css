@@ -9,7 +9,8 @@
     --text-secondary: #a1a1aa;
     --text-muted: #71717a;
     --border-subtle: rgba(255, 255, 255, 0.09);
-    --border-hover: rgba(255, 255, 255, 0.2);
+    --border-hover: rgba(255, 255, 255, 0.22);
+    --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
     --nav-bg: rgba(10, 10, 12, 0.82);
     --chip-bg: rgba(255, 255, 255, 0.05);
     --grain-opacity: 0.04;
@@ -19,17 +20,18 @@
   }
 
   html.light {
-    --bg-primary: #f5f7fb;
-    --bg-secondary: #ebeef6;
-    --bg-elevated: rgba(255, 255, 255, 0.78);
+    --bg-primary: #f7f5ff;
+    --bg-secondary: #efeafc;
+    --bg-elevated: rgba(255, 255, 255, 0.82);
     --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --border-subtle: rgba(15, 23, 42, 0.1);
-    --border-hover: rgba(37, 99, 235, 0.3);
-    --nav-bg: rgba(245, 247, 251, 0.86);
-    --chip-bg: rgba(15, 23, 42, 0.05);
-    --grain-opacity: 0.025;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --border-subtle: rgba(99, 102, 241, 0.14);
+    --border-hover: rgba(99, 102, 241, 0.35);
+    --card-shadow: 0 14px 36px -10px rgba(99, 102, 241, 0.16), 0 6px 18px -6px rgba(244, 114, 182, 0.14);
+    --nav-bg: rgba(247, 245, 255, 0.88);
+    --chip-bg: rgba(99, 102, 241, 0.07);
+    --grain-opacity: 0.02;
     color-scheme: light;
   }
 
@@ -54,11 +56,11 @@
   }
 }
 
-.section-pad {
-  padding-top: var(--space-section);
-  padding-bottom: var(--space-section);
-  padding-left: var(--space-x);
-  padding-right: var(--space-x);
+.section-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .fluid-h1 {
@@ -93,11 +95,39 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .glass-card:hover {
   border-color: var(--border-hover);
+}
+
+/* Lavender-peach drifting gradient blobs in light mode */
+.light-blobs {
+  display: none;
+}
+
+html.light .light-blobs {
+  display: block;
+}
+
+@keyframes driftBlobA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, 28px, 0) scale(1.06); }
+}
+
+@keyframes driftBlobB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-36px, -24px, 0) scale(1.05); }
+}
+
+.blob-drift-a {
+  animation: driftBlobA 16s ease-in-out infinite;
+}
+
+.blob-drift-b {
+  animation: driftBlobB 20s ease-in-out infinite;
 }
 
 /* Disable heavy blur on mobile or low-power devices */
@@ -120,7 +150,6 @@ html.low-power .heavy-glow {
   display: none;
 }
 
-/* Shrink navbar, buttons, and badges below 340px (e.g. 280px Galaxy Fold) */
 @media (max-width: 339px) {
   .xs-nav {
     padding-top: 0.5rem;
@@ -148,7 +177,6 @@ html.low-power .heavy-glow {
   opacity: var(--grain-opacity);
 }
 
-/* 3D Flip Card utilities */
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -163,7 +191,6 @@ html.low-power .heavy-glow {
   transform: rotateY(180deg);
 }
 
-/* Magnetic button shine */
 .btn-shine {
   position: relative;
   overflow: hidden;
@@ -186,7 +213,6 @@ html.low-power .heavy-glow {
   transform: translateX(120%) skewX(-18deg);
 }
 
-/* View Transition circular theme reveal */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -210,5 +236,9 @@ html.low-power .heavy-glow {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .blob-drift-a,
+  .blob-drift-b {
+    animation: none;
   }
 }
