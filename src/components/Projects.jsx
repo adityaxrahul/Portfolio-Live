@@ -7,13 +7,13 @@ import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
-function ProjectCard({ project, index, reducedMotion }) {
+function ProjectCard({ project, index, reducedMotion, isLowPower }) {
   const cardRef = useRef(null)
   const glowRef = useRef(null)
   const glareRef = useRef(null)
 
   const handleMouseMove = (e) => {
-    if (reducedMotion) return
+    if (reducedMotion || isLowPower || window.innerWidth < 768) return
     if (window.matchMedia('(pointer: coarse)').matches) return
     const card = cardRef.current
     if (!card) return
@@ -50,7 +50,7 @@ function ProjectCard({ project, index, reducedMotion }) {
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="project-slide glass-card relative flex h-full w-[84vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-3xl p-7 transition-transform duration-200 ease-out sm:w-[390px] md:w-[410px] md:p-8"
+      className="project-slide glass-card relative flex h-full w-[calc(100vw-2rem)] max-w-[380px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-3xl p-5 transition-transform duration-200 ease-out sm:w-[390px] sm:max-w-none md:w-[410px] md:p-8"
     >
       <div
         ref={glowRef}
@@ -62,23 +62,23 @@ function ProjectCard({ project, index, reducedMotion }) {
       />
 
       <div className="relative">
-        <div className="flex items-center justify-between text-xs font-medium uppercase tracking-[0.2em] theme-text-muted">
+        <div className="flex items-center justify-between text-xs font-medium uppercase tracking-[0.18em] theme-text-muted">
           <span>
             Project {String(index + 1).padStart(2, '0')} · {project.category}
           </span>
           <span className="h-2 w-2 rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-red-500" />
         </div>
 
-        <h3 className="mt-5 text-2xl font-bold tracking-tight">
+        <h3 className="mt-4 text-xl font-bold tracking-tight sm:text-2xl">
           {project.title}
         </h3>
 
-        <p className="mt-3 text-sm leading-relaxed theme-text-secondary sm:text-base">
+        <p className="mt-2.5 text-sm leading-relaxed theme-text-secondary sm:text-base">
           {project.description}
         </p>
       </div>
 
-      <div className="relative mt-8">
+      <div className="relative mt-6 sm:mt-8">
         <div className="flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <span
@@ -95,8 +95,8 @@ function ProjectCard({ project, index, reducedMotion }) {
           href={project.repo}
           target="_blank"
           rel="noreferrer"
-          reducedMotion={reducedMotion}
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border theme-border px-4 py-3 text-sm font-medium hover:border-violet-500/50 hover:bg-violet-600/15"
+          reducedMotion={reducedMotion || isLowPower}
+          className="xs-btn mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border theme-border px-4 py-3 text-sm font-medium hover:border-violet-500/50 hover:bg-violet-600/15"
           style={{ backgroundColor: 'var(--chip-bg)' }}
         >
           <span>View on GitHub</span>
@@ -119,7 +119,7 @@ function ProjectCard({ project, index, reducedMotion }) {
   )
 }
 
-export default function Projects({ reducedMotion }) {
+export default function Projects({ reducedMotion, isLowPower = false }) {
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
   const [activeFilter, setActiveFilter] = useState('All')
@@ -154,7 +154,8 @@ export default function Projects({ reducedMotion }) {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.max(200, track.scrollWidth - section.clientWidth + 48)}`,
+          end: () =>
+            `+=${Math.max(200, track.scrollWidth - section.clientWidth + 48)}`,
           pin: true,
           scrub: 0.7,
           invalidateOnRefresh: true,
@@ -162,7 +163,6 @@ export default function Projects({ reducedMotion }) {
         },
       })
 
-      // Subtle depth scale on slides during horizontal scrub
       const slides = track.querySelectorAll('.project-slide')
       slides.forEach((slide) => {
         gsap.fromTo(
@@ -191,10 +191,10 @@ export default function Projects({ reducedMotion }) {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative overflow-hidden py-24 md:flex md:min-h-screen md:flex-col md:justify-center md:py-16"
+      className="relative overflow-hidden py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16"
     >
-      <div className="pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-blue-600/15 blur-[140px]" />
-      <div className="pointer-events-none absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-violet-600/15 blur-[140px]" />
+      <div className="heavy-glow pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-blue-600/15 blur-[140px]" />
+      <div className="heavy-glow pointer-events-none absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-violet-600/15 blur-[140px]" />
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="mb-4 flex items-center gap-3">
@@ -207,11 +207,10 @@ export default function Projects({ reducedMotion }) {
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <SplitHeading
             text="Selected Work"
-            className="text-3xl font-bold tracking-tight sm:text-5xl"
+            className="fluid-h2 font-bold tracking-tight"
             reducedMotion={reducedMotion}
           />
 
-          {/* Filter Tabs */}
           <div
             role="tablist"
             aria-label="Filter projects"
@@ -227,7 +226,7 @@ export default function Projects({ reducedMotion }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveFilter(tab)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-4 sm:text-sm ${
                     active
                       ? 'bg-gradient-to-r from-blue-600 via-violet-600 to-red-600 text-white shadow-md'
                       : 'theme-text-secondary hover:opacity-100'
@@ -245,10 +244,10 @@ export default function Projects({ reducedMotion }) {
         </p>
       </div>
 
-      <div className="mt-10 w-full">
+      <div className="mt-8 w-full sm:mt-10">
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4 sm:px-6 md:w-max md:overflow-visible md:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] md:pb-0 md:will-change-transform"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:gap-6 sm:px-6 md:w-max md:overflow-visible md:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] md:pb-0 md:will-change-transform"
         >
           {filteredProjects.map((project, idx) => (
             <ProjectCard
@@ -256,6 +255,7 @@ export default function Projects({ reducedMotion }) {
               project={project}
               index={idx}
               reducedMotion={reducedMotion}
+              isLowPower={isLowPower}
             />
           ))}
         </div>

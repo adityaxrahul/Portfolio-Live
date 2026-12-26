@@ -11,7 +11,7 @@ import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export default function Skills({ reducedMotion }) {
+export default function Skills({ reducedMotion, isLowPower = false }) {
   const sectionRef = useRef(null)
   const topRowRef = useRef(null)
   const bottomRowRef = useRef(null)
@@ -104,7 +104,7 @@ export default function Skills({ reducedMotion }) {
           </div>
 
           <div className="lg:col-span-5">
-            <SkillSphere reducedMotion={reducedMotion} />
+            <SkillSphere reducedMotion={reducedMotion} isLowPower={isLowPower} />
           </div>
         </div>
       </div>

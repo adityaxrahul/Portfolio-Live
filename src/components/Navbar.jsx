@@ -55,20 +55,20 @@ export default function Navbar({
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'border-b theme-border backdrop-blur-xl'
+            ? 'border-b theme-border md:backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent'
         }`}
         style={scrolled ? { backgroundColor: 'var(--nav-bg)' } : undefined}
       >
         <nav
           aria-label="Primary"
-          className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 ${navTextClass}`}
+          className={`xs-nav mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-4 py-3 sm:px-6 ${navTextClass}`}
         >
           <a
             href="#hero"
             className="group flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border theme-border bg-gradient-to-br from-blue-600/20 via-violet-600/20 to-red-600/20 text-xs font-bold tracking-wider">
+            <span className="xs-nav-btn flex h-8 w-8 items-center justify-center rounded-lg border theme-border bg-gradient-to-br from-blue-600/20 via-violet-600/20 to-red-600/20 text-[11px] font-bold tracking-wider">
               {PROFILE.monogram}
             </span>
             <span className="hidden xl:inline font-heading">
@@ -98,7 +98,7 @@ export default function Navbar({
             })}
           </ul>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Animated Sun / Moon Theme Toggle */}
             <button
               type="button"
@@ -108,7 +108,7 @@ export default function Navbar({
                   ? 'Switch to light mode'
                   : 'Switch to dark mode'
               }
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border theme-border transition-transform duration-300 hover:scale-105 active:scale-95"
+              className="xs-nav-btn relative flex h-9 w-9 items-center justify-center rounded-full border theme-border transition-transform duration-300 hover:scale-105 active:scale-95"
               style={{ backgroundColor: 'var(--chip-bg)' }}
             >
               <span
@@ -118,7 +118,6 @@ export default function Navbar({
                     : 'rotate-90 scale-0 opacity-0'
                 }`}
               >
-                {/* Sun icon */}
                 <svg
                   className="h-4 w-4 text-amber-300"
                   fill="none"
@@ -140,7 +139,6 @@ export default function Navbar({
                     : '-rotate-90 scale-0 opacity-0'
                 }`}
               >
-                {/* Moon icon */}
                 <svg
                   className="h-4 w-4 text-violet-600"
                   fill="none"
@@ -181,11 +179,11 @@ export default function Navbar({
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border theme-border lg:hidden"
+              className="xs-nav-btn flex h-9 w-9 items-center justify-center rounded-lg border theme-border lg:hidden"
               style={{ backgroundColor: 'var(--chip-bg)' }}
             >
               <svg
-                className="h-5 w-5"
+                className="h-4 w-4 sm:h-5 sm:w-5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -213,7 +211,7 @@ export default function Navbar({
       {/* Full-screen animated mobile menu */}
       <div
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-[55] flex flex-col justify-between bg-[#0a0a0c]/95 px-6 pb-10 pt-24 text-white backdrop-blur-2xl transition-all duration-400 lg:hidden ${
+        className={`fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-[#0a0a0c]/98 px-5 pb-8 pt-20 text-white transition-all duration-300 lg:hidden ${
           menuOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
@@ -223,7 +221,7 @@ export default function Navbar({
           type="button"
           aria-label="Close menu"
           onClick={() => setMenuOpen(false)}
-          className="absolute right-5 top-4 flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white"
+          className="absolute right-4 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white"
         >
           <svg
             className="h-5 w-5"
@@ -240,25 +238,25 @@ export default function Navbar({
           </svg>
         </button>
 
-        <ul className="space-y-2">
+        <ul className="space-y-1">
           {NAV_LINKS.map((link, idx) => {
             const isActive = activeId === link.id
             return (
               <li
                 key={link.id}
                 style={{
-                  transitionDelay: menuOpen ? `${idx * 35}ms` : '0ms',
+                  transitionDelay: menuOpen ? `${idx * 30}ms` : '0ms',
                 }}
                 className={`transition-all duration-300 ${
                   menuOpen
                     ? 'translate-y-0 opacity-100'
-                    : 'translate-y-4 opacity-0'
+                    : 'translate-y-3 opacity-0'
                 }`}
               >
                 <a
                   href={`#${link.id}`}
                   onClick={() => setMenuOpen(false)}
-                  className={`block rounded-xl px-4 py-2.5 font-heading text-2xl font-semibold tracking-tight transition-colors ${
+                  className={`block rounded-xl px-3 py-2 font-heading text-xl font-semibold tracking-tight transition-colors sm:text-2xl ${
                     isActive
                       ? 'bg-gradient-to-r from-blue-500 via-violet-400 to-red-400 bg-clip-text text-transparent'
                       : 'text-zinc-300 hover:text-white'
@@ -271,14 +269,14 @@ export default function Navbar({
           })}
         </ul>
 
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
+        <div className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-4">
           {hasResume && (
             <a
               href="/resume.pdf"
               target="_blank"
               rel="noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="rounded-xl border border-white/15 px-4 py-3 text-center text-sm font-medium text-white"
+              className="xs-btn rounded-xl border border-white/15 px-4 py-2.5 text-center text-sm font-medium text-white"
             >
               Resume
             </a>
@@ -286,7 +284,7 @@ export default function Navbar({
           <a
             href="#contact"
             onClick={() => setMenuOpen(false)}
-            className="rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-red-600 px-4 py-3 text-center text-sm font-semibold text-white"
+            className="xs-btn rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-red-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
           >
             Let&apos;s collaborate
           </a>

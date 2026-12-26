@@ -10,22 +10,24 @@
     --text-muted: #71717a;
     --border-subtle: rgba(255, 255, 255, 0.09);
     --border-hover: rgba(255, 255, 255, 0.2);
-    --nav-bg: rgba(10, 10, 12, 0.78);
+    --nav-bg: rgba(10, 10, 12, 0.82);
     --chip-bg: rgba(255, 255, 255, 0.05);
     --grain-opacity: 0.04;
+    --space-section: clamp(3.5rem, 7vw, 7.5rem);
+    --space-x: clamp(0.875rem, 3vw, 2rem);
     color-scheme: dark;
   }
 
   html.light {
     --bg-primary: #f5f7fb;
     --bg-secondary: #ebeef6;
-    --bg-elevated: rgba(255, 255, 255, 0.72);
+    --bg-elevated: rgba(255, 255, 255, 0.78);
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #64748b;
     --border-subtle: rgba(15, 23, 42, 0.1);
     --border-hover: rgba(37, 99, 235, 0.3);
-    --nav-bg: rgba(245, 247, 251, 0.82);
+    --nav-bg: rgba(245, 247, 251, 0.86);
     --chip-bg: rgba(15, 23, 42, 0.05);
     --grain-opacity: 0.025;
     color-scheme: light;
@@ -43,12 +45,30 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: clip;
+    font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
     transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   h1, h2, h3, h4, .font-heading {
     font-family: 'Space Grotesk', 'Inter', sans-serif;
   }
+}
+
+.section-pad {
+  padding-top: var(--space-section);
+  padding-bottom: var(--space-section);
+  padding-left: var(--space-x);
+  padding-right: var(--space-x);
+}
+
+.fluid-h1 {
+  font-size: clamp(1.375rem, 1rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.fluid-h2 {
+  font-size: clamp(1.625rem, 1.15rem + 2.4vw, 3rem);
+  line-height: 1.15;
 }
 
 .theme-surface {
@@ -70,14 +90,57 @@
 
 .glass-card {
   background: var(--bg-elevated);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
   transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .glass-card:hover {
   border-color: var(--border-hover);
+}
+
+/* Disable heavy blur on mobile or low-power devices */
+@media (max-width: 767px) {
+  .glass-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .heavy-glow {
+    display: none;
+  }
+}
+
+html.low-power .glass-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html.low-power .heavy-glow {
+  display: none;
+}
+
+/* Shrink navbar, buttons, and badges below 340px (e.g. 280px Galaxy Fold) */
+@media (max-width: 339px) {
+  .xs-nav {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+  .xs-nav-btn {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .xs-badge {
+    padding: 0.2rem 0.55rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+  }
+  .xs-btn {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.75rem;
+  }
 }
 
 .film-grain {
@@ -133,7 +196,6 @@
   z-index: 9999;
 }
 
-/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }

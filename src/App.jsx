@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import About from './components/About'
-import WhatIDo from './components/WhatIDo'
-import Skills from './components/Skills'
-import Projects from './components/Projects'
-import Education from './components/Education'
-import Journey from './components/Journey'
-import GitHubSection from './components/GitHubSection'
-import Contact from './components/Contact'
 import CursorGlow from './components/CursorGlow'
+
+const About = lazy(() => import('./components/About'))
+const WhatIDo = lazy(() => import('./components/WhatIDo'))
+const Skills = lazy(() => import('./components/Skills'))
+const Projects = lazy(() => import('./components/Projects'))
+const Education = lazy(() => import('./components/Education'))
+const Journey = lazy(() => import('./components/Journey'))
+const GitHubSection = lazy(() => import('./components/GitHubSection'))
+const Contact = lazy(() => import('./components/Contact'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -27,9 +28,22 @@ async function probeAsset(url, expectedMimePrefix) {
   }
 }
 
+function detectLowPower() {
+  if (typeof window === 'undefined') return false
+  const narrow = window.innerWidth < 768
+  const lowCores =
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4
+  const lowMem =
+    typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4
+  const saveData = Boolean(navigator.connection?.saveData)
+  return narrow || lowCores || lowMem || saveData
+}
+
 export default function App() {
   const progressRef = useRef(null)
   const [loaderDone, setLoaderDone] = useState(false)
+  const [isLowPower, setIsLowPower] = useState(detectLowPower)
   const [theme, setTheme] = useState(() => {
     if (typeof window === 'undefined') return 'dark'
     return document.documentElement.classList.contains('light')
@@ -52,6 +66,17 @@ export default function App() {
     const onChange = (e) => setReducedMotion(e.matches)
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    const updatePower = () => {
+      const lp = detectLowPower()
+      setIsLowPower(lp)
+      document.documentElement.classList.toggle('low-power', lp)
+    }
+    updatePower()
+    window.addEventListener('resize', updatePower)
+    return () => window.removeEventListener('resize', updatePower)
   }, [])
 
   useEffect(() => {
@@ -84,7 +109,10 @@ export default function App() {
 
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      ScrollTrigger.getAll().forEach((st) => st.kill())
+    }
   }, [])
 
   const applyThemeClass = (nextTheme) => {
@@ -140,17 +168,14 @@ export default function App() {
   }
 
   return (
-    <div className="theme-surface min-h-screen">
-      {/* Subtle film grain overlay */}
+    <div className="theme-surface min-h-[100svh]">
       <div
         aria-hidden="true"
         className="film-grain pointer-events-none fixed inset-0 z-[45]"
       />
 
-      {/* Desktop custom cursor glow */}
-      <CursorGlow reducedMotion={reducedMotion} />
+      <CursorGlow reducedMotion={reducedMotion} isLowPower={isLowPower} />
 
-      {/* Scroll progress bar */}
       <div
         ref={progressRef}
         aria-hidden="true"
@@ -177,17 +202,26 @@ export default function App() {
           hasFrames={assets.hasFrames}
           hasPhoto={assets.hasPhoto}
           reducedMotion={reducedMotion}
+          isLowPower={isLowPower}
         />
-        <About reducedMotion={reducedMotion} />
-        <WhatIDo reducedMotion={reducedMotion} />
-        <Skills reducedMotion={reducedMotion} />
-        <Projects reducedMotion={reducedMotion} />
-        <Education reducedMotion={reducedMotion} />
-        <Journey reducedMotion={reducedMotion} />
-        <GitHubSection reducedMotion={reducedMotion} />
+        <Suspense fallback={null}>
+          <About reducedMotion={reducedMotion} />
+          <WhatIDo reducedMotion={reducedMotion} isLowPower={isLowPower} />
+          <Skills reducedMotion={reducedMotion} isLowPower={isLowPower} />
+          <Projects reducedMotion={reducedMotion} isLowPower={isLowPower} />
+          <Education reducedMotion={reducedMotion} />
+          <Journey reducedMotion={reducedMotion} />
+          <GitHubSection reducedMotion={reducedMotion} />
+        </Suspense>
       </main>
 
-      <Contact hasResume={assets.hasResume} reducedMotion={reducedMotion} />
+      <Suspense fallback={null}>
+        <Contact
+          hasResume={assets.hasResume}
+          reducedMotion={reducedMotion}
+          isLowPower={isLowPower}
+        />
+      </Suspense>
     </div>
   )
 }

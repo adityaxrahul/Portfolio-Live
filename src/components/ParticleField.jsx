@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react'
 
-export default function ParticleField({ reducedMotion, className = '' }) {
+export default function ParticleField({
+  reducedMotion,
+  isLowPower = false,
+  className = '',
+}) {
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -10,13 +14,15 @@ export default function ParticleField({ reducedMotion, className = '' }) {
 
     let disposed = false
     let rafId = 0
+    let isVisible = true
+    let isTabVisible = document.visibilityState === 'visible'
     let cleanup = () => {}
 
     import('three').then((THREE) => {
       if (disposed || !container) return
 
-      const isMobile = window.innerWidth < 768
-      const count = isMobile ? 55 : 150
+      const isMobile = window.innerWidth < 768 || isLowPower
+      const count = isMobile ? 30 : 120
 
       const width = container.clientWidth || window.innerWidth
       const height = container.clientHeight || 420
@@ -39,7 +45,6 @@ export default function ParticleField({ reducedMotion, className = '' }) {
 
       const positions = new Float32Array(count * 3)
       const colors = new Float32Array(count * 3)
-
       const palette = [
         new THREE.Color('#2563eb'),
         new THREE.Color('#7c3aed'),
@@ -62,7 +67,7 @@ export default function ParticleField({ reducedMotion, className = '' }) {
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
 
       const material = new THREE.PointsMaterial({
-        size: isMobile ? 0.055 : 0.048,
+        size: isMobile ? 0.06 : 0.048,
         vertexColors: true,
         transparent: true,
         opacity: 0.72,
@@ -73,6 +78,50 @@ export default function ParticleField({ reducedMotion, className = '' }) {
       const points = new THREE.Points(geometry, material)
       scene.add(points)
 
+      const clock = new THREE.Clock()
+
+      const startLoop = () => {
+        if (rafId || disposed || !isVisible || !isTabVisible) return
+        clock.start()
+        const animate = () => {
+          if (disposed || !isVisible || !isTabVisible) {
+            rafId = 0
+            return
+          }
+          const t = clock.getElapsedTime()
+          points.rotation.y = t * 0.045
+          points.rotation.x = Math.sin(t * 0.15) * 0.08
+          renderer.render(scene, camera)
+          rafId = requestAnimationFrame(animate)
+        }
+        rafId = requestAnimationFrame(animate)
+      }
+
+      const stopLoop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+        clock.stop()
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting
+          if (isVisible && isTabVisible) startLoop()
+          else stopLoop()
+        },
+        { threshold: 0.02 }
+      )
+      observer.observe(container)
+
+      const onVisibility = () => {
+        isTabVisible = document.visibilityState === 'visible'
+        if (isVisible && isTabVisible) startLoop()
+        else stopLoop()
+      }
+      document.addEventListener('visibilitychange', onVisibility)
+
       const onResize = () => {
         if (!container) return
         const w = container.clientWidth || window.innerWidth
@@ -81,23 +130,15 @@ export default function ParticleField({ reducedMotion, className = '' }) {
         camera.updateProjectionMatrix()
         renderer.setSize(w, h)
       }
-
       window.addEventListener('resize', onResize)
 
-      const clock = new THREE.Clock()
-      const animate = () => {
-        if (disposed) return
-        const t = clock.getElapsedTime()
-        points.rotation.y = t * 0.045
-        points.rotation.x = Math.sin(t * 0.15) * 0.08
-        renderer.render(scene, camera)
-        rafId = requestAnimationFrame(animate)
-      }
-      animate()
+      startLoop()
 
       cleanup = () => {
+        stopLoop()
+        observer.disconnect()
+        document.removeEventListener('visibilitychange', onVisibility)
         window.removeEventListener('resize', onResize)
-        cancelAnimationFrame(rafId)
         geometry.dispose()
         material.dispose()
         renderer.dispose()
@@ -111,7 +152,7 @@ export default function ParticleField({ reducedMotion, className = '' }) {
       disposed = true
       cleanup()
     }
-  }, [reducedMotion])
+  }, [reducedMotion, isLowPower])
 
   return (
     <div

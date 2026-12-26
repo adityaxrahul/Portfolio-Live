@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 
-export default function CursorGlow({ reducedMotion }) {
+export default function CursorGlow({ reducedMotion, isLowPower = false }) {
   const glowRef = useRef(null)
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || isLowPower) {
       setEnabled(false)
       return
     }
-    const mq = window.matchMedia('(pointer: fine) and (min-width: 768px)')
+    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)')
     const update = () => setEnabled(mq.matches)
     update()
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
-  }, [reducedMotion])
+  }, [reducedMotion, isLowPower])
 
   useEffect(() => {
     if (!enabled) return

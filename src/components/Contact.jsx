@@ -8,7 +8,11 @@ import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export default function Contact({ hasResume, reducedMotion }) {
+export default function Contact({
+  hasResume,
+  reducedMotion,
+  isLowPower = false,
+}) {
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
   const [copied, setCopied] = useState(false)
@@ -50,7 +54,7 @@ export default function Contact({ hasResume, reducedMotion }) {
       ref={sectionRef}
       className="relative overflow-hidden border-t theme-border pt-24 pb-12 sm:pt-32"
     >
-      <ParticleField reducedMotion={reducedMotion} />
+      <ParticleField reducedMotion={reducedMotion} isLowPower={isLowPower} />
 
       <div className="pointer-events-none absolute left-1/3 top-0 h-96 w-96 rounded-full bg-blue-600/15 blur-[150px]" />
       <div className="pointer-events-none absolute right-1/4 bottom-0 h-96 w-96 rounded-full bg-red-600/15 blur-[150px]" />

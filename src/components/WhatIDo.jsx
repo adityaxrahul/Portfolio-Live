@@ -82,7 +82,7 @@ function FlipCard({ item, idx, reducedMotion }) {
   )
 }
 
-export default function WhatIDo({ reducedMotion }) {
+export default function WhatIDo({ reducedMotion, isLowPower = false }) {
   const sectionRef = useRef(null)
   const gridRef = useRef(null)
 
@@ -113,7 +113,7 @@ export default function WhatIDo({ reducedMotion }) {
       ref={sectionRef}
       className="relative overflow-hidden py-24 sm:py-32"
     >
-      <ParticleField reducedMotion={reducedMotion} />
+      <ParticleField reducedMotion={reducedMotion} isLowPower={isLowPower} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-4 flex items-center gap-3">
