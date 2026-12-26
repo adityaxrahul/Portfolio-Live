@@ -60,21 +60,28 @@ export default function Hero({
       const ih = img.naturalHeight
 
       if (layoutMode === 'portrait-compact') {
-        // Crop any baked-in black bars (3% inset) and cover-fit into 65svh canvas
-        const sx = Math.round(iw * 0.03)
-        const sy = Math.round(ih * 0.02)
-        const sw = Math.round(iw * 0.94)
-        const sh = Math.round(ih * 0.94)
+        // Crop baked-in top/bottom black bars (5% each) without stretching
+        const sy = Math.round(ih * 0.05)
+        const sh = Math.round(ih * 0.9)
+        const sw = iw
 
-        const scale = Math.max(cw / sw, ch / sh)
-        const dw = sw * scale
-        const dh = sh * scale
-        // Center horizontally on head; slight downward bias so hair clears navbar
-        const dx = (cw - dw) / 2
-        const dy = (ch - dh) * 0.15 + ch * 0.04
+        const screenW = window.innerWidth
+        const drawW = (screenW < 600 ? screenW * 2 : screenW * 1.4) * (cw / screenW)
+        const drawH = drawW * (sh / sw)
+
+        // Interpolate head X position across first (0.485), middle (0.50), last (0.515)
+        const p = frameCount > 1 ? index / (frameCount - 1) : 0
+        const headX =
+          p <= 0.5
+            ? 0.485 + (0.5 - 0.485) * (p / 0.5)
+            : 0.5 + (0.515 - 0.5) * ((p - 0.5) / 0.5)
+
+        const rawDx = cw / 2 - headX * drawW
+        const dx = Math.min(0, Math.max(cw - drawW, rawDx))
+        const dy = (ch - drawH) / 2
 
         ctx.clearRect(0, 0, cw, ch)
-        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
+        ctx.drawImage(img, 0, sy, sw, sh, dx, dy, drawW, drawH)
         return
       }
 
@@ -146,9 +153,26 @@ export default function Hero({
       const wrap = canvasWrapRef.current
       if (!canvas || !wrap) return
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      const rect = wrap.getBoundingClientRect()
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr))
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr))
+
+      if (layoutMode === 'portrait-compact') {
+        const screenW = window.innerWidth
+        const firstImg = imagesRef.current[0]
+        const aspect =
+          firstImg && firstImg.naturalWidth > 0
+            ? (firstImg.naturalHeight * 0.9) / firstImg.naturalWidth
+            : (9 * 0.9) / 16
+        const drawWCss = screenW < 600 ? screenW * 2 : screenW * 1.4
+        const drawHCss = Math.round(drawWCss * aspect)
+        wrap.style.height = `${drawHCss}px`
+        canvas.width = Math.max(1, Math.floor(screenW * dpr))
+        canvas.height = Math.max(1, Math.floor(drawHCss * dpr))
+      } else {
+        wrap.style.height = ''
+        const rect = wrap.getBoundingClientRect()
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr))
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr))
+      }
+
       drawFrame(Math.min(currentFrameRef.current, frameCount - 1))
     }
 
@@ -227,12 +251,12 @@ export default function Hero({
       const [s0, s1, s2] = slidesRef.current
       if (s0 && s1 && s2) {
         gsap.set(s0, { opacity: 1, y: 0 })
-        gsap.set([s1, s2], { opacity: 0, y: 16 })
+        gsap.set([s1, s2], { opacity: 0, y: 12 })
 
-        tl.to(s0, { opacity: 0, y: -14, duration: 0.16, ease: 'power2.in' }, 0.24)
-          .to(s1, { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.34)
-          .to(s1, { opacity: 0, y: -14, duration: 0.16, ease: 'power2.in' }, 0.62)
-          .to(s2, { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.72)
+        tl.to(s0, { opacity: 0, y: -10, duration: 0.12, ease: 'power2.in' }, 0.18)
+          .to(s1, { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' }, 0.32)
+          .to(s1, { opacity: 0, y: -10, duration: 0.12, ease: 'power2.in' }, 0.56)
+          .to(s2, { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' }, 0.7)
       }
     }, sectionRef)
 
@@ -250,18 +274,18 @@ export default function Hero({
         isShortLandscape
           ? 'flex flex-row items-center'
           : isPortraitCompact
-            ? 'flex flex-col'
+            ? 'flex flex-col justify-center pt-14 pb-4'
             : 'flex items-end'
       }`}
     >
-      {/* Visual container: top 65% on portrait, right 50% on short landscape, full-screen on desktop */}
+      {/* Visual container: dynamic drawn height on portrait, right 50% on short landscape, full-screen on desktop */}
       <div
         ref={canvasWrapRef}
         className={`relative overflow-hidden ${
           isShortLandscape
             ? 'order-2 h-full w-1/2 shrink-0'
             : isPortraitCompact
-              ? 'h-[65svh] w-full shrink-0'
+              ? 'w-full shrink-0'
               : 'pointer-events-none absolute inset-0 h-full w-full'
         }`}
       >
@@ -313,13 +337,13 @@ export default function Hero({
         <div className="absolute -right-36 top-1/4 h-80 w-80 rounded-full bg-red-600/15 blur-[140px]" />
       </div>
 
-      {/* Text container: overlapping bottom fade on portrait, left 50% on short landscape, bottom-left on desktop */}
+      {/* Text container: overlapping bottom fade by 16px on portrait, left 50% on short landscape, bottom-left on desktop */}
       <div
         className={`relative z-10 w-full ${
           isShortLandscape
             ? 'order-1 flex h-full w-1/2 flex-col justify-center px-5 pt-12'
             : isPortraitCompact
-              ? '-mt-12 flex flex-1 flex-col justify-start px-5 pb-5 sm:px-8'
+              ? '-mt-4 flex flex-col justify-start px-5 sm:px-8'
               : 'mx-auto max-w-7xl px-6 pb-10'
         }`}
       >
