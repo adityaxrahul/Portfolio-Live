@@ -59,15 +59,32 @@ export default function Hero({
       const iw = img.naturalWidth
       const ih = img.naturalHeight
 
-      // Never use cover-fit on <1024px or portrait; contain-fit centered on face
-      const isContain = layoutMode !== 'desktop'
+      if (layoutMode === 'portrait-compact') {
+        // Crop any baked-in black bars (3% inset) and cover-fit into 65svh canvas
+        const sx = Math.round(iw * 0.03)
+        const sy = Math.round(ih * 0.02)
+        const sw = Math.round(iw * 0.94)
+        const sh = Math.round(ih * 0.94)
+
+        const scale = Math.max(cw / sw, ch / sh)
+        const dw = sw * scale
+        const dh = sh * scale
+        // Center horizontally on head; slight downward bias so hair clears navbar
+        const dx = (cw - dw) / 2
+        const dy = (ch - dh) * 0.15 + ch * 0.04
+
+        ctx.clearRect(0, 0, cw, ch)
+        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
+        return
+      }
+
+      const isContain = layoutMode === 'short-landscape'
       const scale = isContain
         ? Math.min(cw / iw, ch / ih)
         : Math.max(cw / iw, ch / ih)
 
       const dw = iw * scale
       const dh = ih * scale
-      // Center horizontally on face; keep head/face visible vertically
       const dx = (cw - dw) / 2
       const dy = isContain ? (ch - dh) * 0.35 : (ch - dh) * 0.32
 
@@ -237,14 +254,14 @@ export default function Hero({
             : 'flex items-end'
       }`}
     >
-      {/* Visual container: top 55% on portrait/narrow, right 50% on short landscape, full-screen on desktop */}
+      {/* Visual container: top 65% on portrait, right 50% on short landscape, full-screen on desktop */}
       <div
         ref={canvasWrapRef}
         className={`relative overflow-hidden ${
           isShortLandscape
             ? 'order-2 h-full w-1/2 shrink-0'
             : isPortraitCompact
-              ? 'h-[55svh] w-full shrink-0'
+              ? 'h-[65svh] w-full shrink-0'
               : 'pointer-events-none absolute inset-0 h-full w-full'
         }`}
       >
@@ -260,7 +277,7 @@ export default function Hero({
             src="/photo.jpg"
             alt={PROFILE.name}
             className={`h-full w-full will-change-transform ${
-              isPortraitCompact || isShortLandscape
+              isShortLandscape
                 ? 'object-contain object-center'
                 : 'object-cover object-top'
             }`}
@@ -276,10 +293,14 @@ export default function Hero({
         )}
 
         {/* Soft edge fades into #0a0a0c */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0a0a0c] to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0a0c] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0a0a0c] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0a0a0c] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#0a0a0c] to-transparent" />
+        <div
+          className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/80 to-transparent ${
+            isPortraitCompact ? 'h-28' : 'h-20'
+          }`}
+        />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0a0a0c] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0a0a0c] to-transparent" />
       </div>
 
       {/* Desktop-only ambient glows */}
@@ -292,17 +313,17 @@ export default function Hero({
         <div className="absolute -right-36 top-1/4 h-80 w-80 rounded-full bg-red-600/15 blur-[140px]" />
       </div>
 
-      {/* Text container: below face on portrait/narrow, left 50% on short landscape, bottom-left on desktop */}
+      {/* Text container: overlapping bottom fade on portrait, left 50% on short landscape, bottom-left on desktop */}
       <div
         className={`relative z-10 w-full ${
           isShortLandscape
             ? 'order-1 flex h-full w-1/2 flex-col justify-center px-5 pt-12'
             : isPortraitCompact
-              ? 'flex min-h-[45svh] flex-1 flex-col justify-center px-4 pb-5 pt-2 sm:px-8'
+              ? '-mt-12 flex flex-1 flex-col justify-start px-5 pb-5 sm:px-8'
               : 'mx-auto max-w-7xl px-6 pb-10'
         }`}
       >
-        <div className="relative min-h-[110px] max-w-xl sm:min-h-[130px]">
+        <div className="relative min-h-[115px] max-w-xl sm:min-h-[130px]">
           {HERO_SLIDES.map((slide, idx) => (
             <div
               key={slide.title}
@@ -315,10 +336,20 @@ export default function Hero({
                 <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-blue-500 to-violet-500" />
                 <span>{PROFILE.university}</span>
               </div>
-              <h1 className="fluid-h1 font-heading font-bold tracking-tight text-white">
+              <h1
+                className={`font-heading font-bold tracking-tight text-white leading-[1.08] ${
+                  isPortraitCompact
+                    ? 'text-[clamp(2rem,10vw,3rem)]'
+                    : 'fluid-h1'
+                }`}
+              >
                 {slide.title}
               </h1>
-              <p className="mt-1.5 text-xs text-zinc-300 sm:text-base">
+              <p
+                className={`mt-1.5 text-zinc-300 ${
+                  isPortraitCompact ? 'text-[15px] sm:text-base' : 'text-xs sm:text-base'
+                }`}
+              >
                 {slide.subtitle}
               </p>
             </div>
