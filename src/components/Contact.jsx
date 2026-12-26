@@ -123,7 +123,6 @@ export default function Contact({ hasResume, reducedMotion }) {
           <p>
             {PROFILE.name} &middot; {PROFILE.university}
           </p>
-          <p>Built with React, Tailwind CSS, GSAP &amp; Three.js</p>
         </div>
       </div>
     </footer>
