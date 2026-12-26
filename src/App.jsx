@@ -5,10 +5,14 @@ import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
+import WhatIDo from './components/WhatIDo'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
+import Education from './components/Education'
 import Journey from './components/Journey'
+import GitHubSection from './components/GitHubSection'
 import Contact from './components/Contact'
+import CursorGlow from './components/CursorGlow'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -26,6 +30,12 @@ async function probeAsset(url, expectedMimePrefix) {
 export default function App() {
   const progressRef = useRef(null)
   const [loaderDone, setLoaderDone] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'dark'
+    return document.documentElement.classList.contains('light')
+      ? 'light'
+      : 'dark'
+  })
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -53,7 +63,6 @@ export default function App() {
     ]).then(([hasFrames, hasPhoto, hasResume]) => {
       if (!active) return
       setAssets({ hasFrames, hasPhoto, hasResume })
-      // Refresh ScrollTrigger after asset layout settles
       requestAnimationFrame(() => ScrollTrigger.refresh())
     })
     return () => {
@@ -78,13 +87,74 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const applyThemeClass = (nextTheme) => {
+    const root = document.documentElement
+    root.classList.remove('dark', 'light')
+    root.classList.add(nextTheme)
+    try {
+      localStorage.setItem('portfolio-theme', nextTheme)
+    } catch {
+      // ignore storage errors
+    }
+    setTheme(nextTheme)
+  }
+
+  const handleToggleTheme = (e) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+
+    if (
+      reducedMotion ||
+      typeof document.startViewTransition !== 'function'
+    ) {
+      applyThemeClass(nextTheme)
+      return
+    }
+
+    const rect = e.currentTarget?.getBoundingClientRect()
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2
+    const y = rect ? rect.top + rect.height / 2 : 32
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    )
+
+    const transition = document.startViewTransition(() => {
+      applyThemeClass(nextTheme)
+    })
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      )
+    })
+  }
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white">
+    <div className="theme-surface min-h-screen">
+      {/* Subtle film grain overlay */}
+      <div
+        aria-hidden="true"
+        className="film-grain pointer-events-none fixed inset-0 z-[45]"
+      />
+
+      {/* Desktop custom cursor glow */}
+      <CursorGlow reducedMotion={reducedMotion} />
+
       {/* Scroll progress bar */}
       <div
         ref={progressRef}
         aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-blue-600 via-blue-400 to-red-600"
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-blue-600 via-violet-500 to-red-600"
         style={{ transform: 'scaleX(0)' }}
       />
 
@@ -95,7 +165,12 @@ export default function App() {
         />
       )}
 
-      <Navbar hasResume={assets.hasResume} />
+      <Navbar
+        hasResume={assets.hasResume}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        reducedMotion={reducedMotion}
+      />
 
       <main>
         <Hero
@@ -103,10 +178,13 @@ export default function App() {
           hasPhoto={assets.hasPhoto}
           reducedMotion={reducedMotion}
         />
-        <About hasPhoto={assets.hasPhoto} reducedMotion={reducedMotion} />
+        <About reducedMotion={reducedMotion} />
+        <WhatIDo reducedMotion={reducedMotion} />
         <Skills reducedMotion={reducedMotion} />
         <Projects reducedMotion={reducedMotion} />
+        <Education reducedMotion={reducedMotion} />
         <Journey reducedMotion={reducedMotion} />
+        <GitHubSection reducedMotion={reducedMotion} />
       </main>
 
       <Contact hasResume={assets.hasResume} reducedMotion={reducedMotion} />

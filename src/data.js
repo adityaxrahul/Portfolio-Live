@@ -5,6 +5,7 @@ export const PROFILE = {
   role: 'Aspiring Software Developer',
   email: 'adityaxgupta.me@gmail.com',
   github: 'https://github.com/adityaxrahul',
+  githubHandle: 'adityaxrahul',
   linkedin: 'https://www.linkedin.com/in/aditya-kumar-gupta-a79131319/',
   about:
     "I'm a student at Marwadi University and an aspiring software developer who enjoys learning new technologies and building practical projects. I'm focused on programming fundamentals, software development and problem solving.",
@@ -28,10 +29,43 @@ export const HERO_SLIDES = [
 export const NAV_LINKS = [
   { id: 'hero', label: 'Home' },
   { id: 'about', label: 'About' },
+  { id: 'what-i-do', label: 'What I Do' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'education', label: 'Education' },
   { id: 'journey', label: 'Journey' },
+  { id: 'github', label: 'GitHub' },
   { id: 'contact', label: 'Contact' },
+]
+
+export const WHAT_I_DO = [
+  {
+    title: 'Web Interfaces',
+    tag: 'HTML · CSS · JavaScript',
+    accent: 'blue',
+    front:
+      'Building clean, responsive web pages with modern layouts and interactive client-side behavior.',
+    back:
+      'Applied across Trip Analyzer, Hospital Appointment System, Restaurant Website, and College Website.',
+  },
+  {
+    title: 'Full-Stack Applications',
+    tag: 'MERN · Databases',
+    accent: 'violet',
+    front:
+      'Developing end-to-end applications with secure authentication, structured data, and live item handling.',
+    back:
+      'Applied in DineXpress for restaurant management, order workflows, and authenticated user sessions.',
+  },
+  {
+    title: 'Problem Solving & CS Core',
+    tag: 'DSA · OOP · OS',
+    accent: 'red',
+    front:
+      'Strengthening programming fundamentals across C, C++, Java, Python, and C#.',
+    back:
+      'Focused on Data Structures & Algorithms, Object-Oriented Programming, Operating Systems, and Database Basics.',
+  },
 ]
 
 export const SKILL_GROUPS = [
@@ -47,12 +81,12 @@ export const SKILL_GROUPS = [
   },
   {
     category: 'Tools',
-    accent: 'blue',
+    accent: 'violet',
     items: ['Git', 'GitHub', 'VS Code'],
   },
   {
     category: 'Concepts',
-    accent: 'red',
+    accent: 'blue',
     items: [
       'Data Structures & Algorithms',
       'OOP',
@@ -83,9 +117,31 @@ export const SKILL_MARQUEE_BOTTOM = [
   'Database Basics',
 ]
 
+export const SPHERE_SKILLS = [
+  'C',
+  'C++',
+  'Java',
+  'Python',
+  'C#',
+  'HTML',
+  'CSS',
+  'JavaScript',
+  'Git',
+  'GitHub',
+  'VS Code',
+  'DSA',
+  'OOP',
+  'OS',
+  'Databases',
+  'MERN',
+]
+
+export const PROJECT_FILTERS = ['All', 'Full-Stack', 'Web']
+
 export const PROJECTS = [
   {
     title: 'DineXpress',
+    category: 'Full-Stack',
     description:
       'Full-stack food ordering and restaurant management system with secure authentication, order management and live food item handling.',
     tags: ['MERN'],
@@ -93,6 +149,7 @@ export const PROJECTS = [
   },
   {
     title: 'Trip Analyzer',
+    category: 'Web',
     description:
       'Travel planner that compares train, bus, flight and car by distance, duration, fare and comfort, then recommends one.',
     tags: ['HTML'],
@@ -100,6 +157,7 @@ export const PROJECTS = [
   },
   {
     title: 'Hospital Appointment System',
+    category: 'Web',
     description:
       'Patient registration, appointment booking and doctor/admin login.',
     tags: ['HTML', 'CSS', 'JavaScript'],
@@ -107,17 +165,32 @@ export const PROJECTS = [
   },
   {
     title: 'Restaurant Website',
+    category: 'Web',
     description: 'A restaurant demo website.',
     tags: ['HTML'],
     repo: 'https://github.com/adityaxrahul/Restaurant-Website',
   },
   {
     title: 'College Website',
+    category: 'Web',
     description: 'A website for a college.',
     tags: ['HTML'],
     repo: 'https://github.com/adityaxrahul/College-Site-',
   },
 ]
+
+export const EDUCATION = {
+  institution: 'Marwadi University',
+  status: 'Student · Aspiring Software Developer',
+  focus:
+    'Focused on programming fundamentals, software development, and problem solving.',
+  coursework: [
+    'Data Structures & Algorithms',
+    'Object-Oriented Programming',
+    'Operating Systems',
+    'Database Basics',
+  ],
+}
 
 export const JOURNEY = [
   {

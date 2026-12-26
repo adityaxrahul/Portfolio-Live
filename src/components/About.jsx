@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PROFILE } from '../data'
+import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -14,20 +15,33 @@ const ABOUT_LINES = [
   'software development and problem solving.',
 ]
 
-export default function About({ hasPhoto, reducedMotion }) {
+export default function About({ reducedMotion }) {
   const sectionRef = useRef(null)
   const linesRef = useRef([])
   const cardRef = useRef(null)
+  const [photoError, setPhotoError] = useState(false)
 
   useEffect(() => {
     if (reducedMotion) return
 
     const ctx = gsap.context(() => {
+      gsap.from(sectionRef.current, {
+        clipPath: 'inset(6% 0% 0% 0%)',
+        opacity: 0.75,
+        duration: 0.8,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 85%',
+          once: true,
+        },
+      })
+
       gsap.from(linesRef.current.filter(Boolean), {
         y: 28,
         opacity: 0,
         duration: 0.75,
-        stagger: 0.1,
+        stagger: 0.09,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -38,7 +52,7 @@ export default function About({ hasPhoto, reducedMotion }) {
 
       if (cardRef.current) {
         gsap.from(cardRef.current, {
-          y: 32,
+          y: 36,
           opacity: 0,
           duration: 0.85,
           ease: 'power3.out',
@@ -58,19 +72,24 @@ export default function About({ hasPhoto, reducedMotion }) {
     <section
       id="about"
       ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36"
+      className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
     >
-      <div className="mb-12 flex items-center gap-3">
-        <span className="h-[1px] w-8 bg-blue-500" />
-        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="h-[1px] w-8 bg-gradient-to-r from-blue-500 to-violet-500" />
+        <span className="text-xs font-semibold uppercase tracking-[0.25em] theme-text-secondary">
           About
         </span>
       </div>
 
-      <div className="grid items-center gap-12 lg:grid-cols-12">
+      <SplitHeading
+        text="Focused on craft & fundamentals"
+        className="mb-12 text-3xl font-bold tracking-tight sm:text-5xl"
+        reducedMotion={reducedMotion}
+      />
+
+      <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <h2 className="sr-only">About {PROFILE.name}</h2>
-          <div className="space-y-2 text-2xl font-medium leading-snug tracking-tight text-white sm:text-4xl lg:text-[2.5rem]">
+          <div className="space-y-2 text-xl font-medium leading-snug tracking-tight sm:text-3xl lg:text-[2.25rem]">
             {ABOUT_LINES.map((line, i) => (
               <div key={line} className="overflow-hidden">
                 <p
@@ -79,8 +98,8 @@ export default function About({ hasPhoto, reducedMotion }) {
                   }}
                   className={
                     i === 0
-                      ? 'bg-gradient-to-r from-white via-white to-blue-400 bg-clip-text text-transparent'
-                      : 'text-zinc-200'
+                      ? 'bg-gradient-to-r from-blue-500 via-violet-500 to-red-500 bg-clip-text text-transparent font-semibold'
+                      : ''
                   }
                 >
                   {line}
@@ -96,23 +115,24 @@ export default function About({ hasPhoto, reducedMotion }) {
             <div className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-red-600/15 blur-3xl" />
 
             <div className="relative flex flex-col items-center text-center">
-              {hasPhoto ? (
+              {!photoError ? (
                 <img
                   src="/photo.jpg"
                   alt={PROFILE.name}
-                  className="h-36 w-36 rounded-2xl border border-white/15 object-cover"
+                  onError={() => setPhotoError(true)}
+                  className="h-40 w-40 rounded-2xl border theme-border object-cover shadow-xl"
                 />
               ) : (
-                <div className="flex h-36 w-36 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-blue-600/20 to-red-600/20 text-3xl font-bold tracking-widest text-white">
+                <div className="flex h-40 w-40 items-center justify-center rounded-2xl border theme-border bg-gradient-to-br from-blue-600/20 via-violet-600/20 to-red-600/20 font-heading text-3xl font-bold tracking-widest">
                   {PROFILE.monogram}
                 </div>
               )}
 
-              <h3 className="mt-5 text-lg font-semibold text-white">
-                {PROFILE.name}
-              </h3>
-              <p className="mt-1 text-sm text-zinc-400">{PROFILE.university}</p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-blue-400">
+              <h3 className="mt-5 text-lg font-semibold">{PROFILE.name}</h3>
+              <p className="mt-1 text-sm theme-text-secondary">
+                {PROFILE.university}
+              </p>
+              <p className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-violet-500">
                 {PROFILE.role}
               </p>
             </div>

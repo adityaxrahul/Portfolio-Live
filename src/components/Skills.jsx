@@ -6,6 +6,8 @@ import {
   SKILL_MARQUEE_BOTTOM,
   SKILL_MARQUEE_TOP,
 } from '../data'
+import SkillSphere from './SkillSphere'
+import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -75,25 +77,40 @@ export default function Skills({ reducedMotion }) {
     <section
       id="skills"
       ref={sectionRef}
-      className="relative overflow-hidden py-28 sm:py-36"
+      className="relative overflow-hidden py-24 sm:py-32"
     >
       <div className="pointer-events-none absolute left-1/4 top-1/3 h-80 w-80 rounded-full bg-blue-600/10 blur-[140px]" />
-      <div className="pointer-events-none absolute right-1/4 bottom-1/4 h-80 w-80 rounded-full bg-red-600/10 blur-[140px]" />
+      <div className="pointer-events-none absolute right-1/4 bottom-1/4 h-80 w-80 rounded-full bg-violet-600/10 blur-[140px]" />
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-4 flex items-center gap-3">
-          <span className="h-[1px] w-8 bg-red-500" />
-          <span className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+          <span className="h-[1px] w-8 bg-gradient-to-r from-red-500 to-violet-500" />
+          <span className="text-xs font-semibold uppercase tracking-[0.25em] theme-text-secondary">
             Skills
           </span>
         </div>
-        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
-          Core Technologies &amp; Foundations
-        </h2>
+
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SplitHeading
+              text="Core Technologies & Foundations"
+              className="text-3xl font-bold tracking-tight sm:text-5xl"
+              reducedMotion={reducedMotion}
+            />
+            <p className="mt-4 max-w-xl text-sm leading-relaxed theme-text-secondary sm:text-base">
+              A balanced foundation across systems languages, web fundamentals,
+              developer tooling, and core computer science concepts.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5">
+            <SkillSphere reducedMotion={reducedMotion} />
+          </div>
+        </div>
       </div>
 
       {/* Two rows of chips sliding in opposite directions */}
-      <div className="mt-12 space-y-4">
+      <div className="mt-10 space-y-4">
         <div className="overflow-hidden">
           <div
             ref={topRowRef}
@@ -102,7 +119,7 @@ export default function Skills({ reducedMotion }) {
             {topItems.map((chip, idx) => (
               <span
                 key={`top-${chip}-${idx}`}
-                className="whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-zinc-200 backdrop-blur-md"
+                className="glass-card whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium"
               >
                 {chip}
               </span>
@@ -118,7 +135,7 @@ export default function Skills({ reducedMotion }) {
             {bottomItems.map((chip, idx) => (
               <span
                 key={`bot-${chip}-${idx}`}
-                className="whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-zinc-300 backdrop-blur-md"
+                className="glass-card whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium theme-text-secondary"
               >
                 {chip}
               </span>
@@ -128,7 +145,7 @@ export default function Skills({ reducedMotion }) {
       </div>
 
       {/* Grouped cards */}
-      <div className="mx-auto mt-16 grid max-w-6xl gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto mt-14 grid max-w-6xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {SKILL_GROUPS.map((group, idx) => (
           <div
             key={group.category}
@@ -141,17 +158,20 @@ export default function Skills({ reducedMotion }) {
               className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100 ${
                 group.accent === 'blue'
                   ? 'bg-blue-600/20 opacity-60'
-                  : 'bg-red-600/20 opacity-60'
+                  : group.accent === 'violet'
+                    ? 'bg-violet-600/20 opacity-60'
+                    : 'bg-red-600/20 opacity-60'
               }`}
             />
-            <h3 className="relative text-sm font-semibold uppercase tracking-[0.2em] text-zinc-400">
+            <h3 className="relative text-sm font-semibold uppercase tracking-[0.2em] theme-text-secondary">
               {group.category}
             </h3>
             <ul className="relative mt-5 flex flex-wrap gap-2">
               {group.items.map((item) => (
                 <li
                   key={item}
-                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm font-medium text-white"
+                  className="rounded-lg border theme-border px-3 py-1.5 text-sm font-medium"
+                  style={{ backgroundColor: 'var(--chip-bg)' }}
                 >
                   {item}
                 </li>

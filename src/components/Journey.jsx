@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { JOURNEY } from '../data'
+import SplitHeading from './SplitHeading'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -53,25 +54,26 @@ export default function Journey({ reducedMotion }) {
     <section
       id="journey"
       ref={sectionRef}
-      className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36"
+      className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32"
     >
       <div className="mb-4 flex items-center gap-3">
-        <span className="h-[1px] w-8 bg-red-500" />
-        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+        <span className="h-[1px] w-8 bg-gradient-to-r from-red-500 to-violet-500" />
+        <span className="text-xs font-semibold uppercase tracking-[0.25em] theme-text-secondary">
           Journey
         </span>
       </div>
-      <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
-        Path &amp; Focus
-      </h2>
 
-      <div className="relative mt-16 pl-8 sm:pl-12">
-        {/* Background static track */}
+      <SplitHeading
+        text="Path & Focus"
+        className="text-3xl font-bold tracking-tight sm:text-5xl"
+        reducedMotion={reducedMotion}
+      />
+
+      <div className="relative mt-14 pl-8 sm:pl-12">
         <div className="absolute bottom-2 left-3 top-2 w-[2px] bg-white/10 sm:left-4" />
-        {/* Animated scroll-drawn line */}
         <div
           ref={lineRef}
-          className="absolute bottom-2 left-3 top-2 w-[2px] origin-top bg-gradient-to-b from-blue-600 via-blue-400 to-red-600 sm:left-4"
+          className="absolute bottom-2 left-3 top-2 w-[2px] origin-top bg-gradient-to-b from-blue-600 via-violet-500 to-red-600 sm:left-4"
         />
 
         <div className="space-y-10">
@@ -83,18 +85,21 @@ export default function Journey({ reducedMotion }) {
               }}
               className="relative"
             >
-              <span className="absolute -left-[25px] top-6 flex h-4 w-4 items-center justify-center rounded-full border border-blue-500/60 bg-[#0a0a0c] sm:-left-[39px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+              <span
+                className="absolute -left-[25px] top-6 flex h-4 w-4 items-center justify-center rounded-full border border-violet-500/70 sm:-left-[39px]"
+                style={{ backgroundColor: 'var(--bg-primary)' }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-blue-500 to-red-500" />
               </span>
 
               <div className="glass-card rounded-2xl p-6 sm:p-8">
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-500">
                   Phase {String(idx + 1).padStart(2, '0')}
                 </span>
-                <h3 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
+                <h3 className="mt-2 text-xl font-semibold sm:text-2xl">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                <p className="mt-2 text-sm leading-relaxed theme-text-secondary sm:text-base">
                   {step.description}
                 </p>
               </div>
