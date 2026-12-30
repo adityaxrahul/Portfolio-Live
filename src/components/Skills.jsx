@@ -153,14 +153,20 @@ export default function Skills({
       </div>
 
       {/* Grouped cards */}
-      <div className="mx-auto mt-14 grid max-w-6xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      <div className="mx-auto mt-14 grid max-w-6xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-6">
         {SKILL_GROUPS.map((group, idx) => (
           <div
             key={group.category}
             ref={(el) => {
               cardsRef.current[idx] = el
             }}
-            className="glass-card group relative overflow-hidden rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+            className={`glass-card group relative overflow-hidden rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1 ${
+              idx < 3
+                ? 'lg:col-span-2'
+                : idx === 4
+                  ? 'sm:col-span-2 lg:col-span-3'
+                  : 'lg:col-span-3'
+            }`}
           >
             <div
               className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100 ${

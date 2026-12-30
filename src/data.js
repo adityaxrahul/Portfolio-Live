@@ -80,17 +80,23 @@ export const SKILL_GROUPS = [
     items: ['HTML', 'CSS', 'JavaScript'],
   },
   {
-    category: 'Tools',
+    category: 'Frameworks',
     accent: 'violet',
+    items: ['.NET'],
+  },
+  {
+    category: 'Tools',
+    accent: 'blue',
     items: ['Git', 'GitHub', 'VS Code'],
   },
   {
     category: 'Concepts',
-    accent: 'blue',
+    accent: 'red',
     items: [
       'Data Structures & Algorithms',
       'OOP',
       'Operating Systems',
+      'Computer Networks',
       'Database Basics',
     ],
   },
@@ -102,6 +108,7 @@ export const SKILL_MARQUEE_TOP = [
   'Java',
   'Python',
   'C#',
+  '.NET',
   'HTML',
   'CSS',
   'JavaScript',
@@ -114,6 +121,7 @@ export const SKILL_MARQUEE_BOTTOM = [
   'Data Structures & Algorithms',
   'OOP',
   'Operating Systems',
+  'Computer Networks',
   'Database Basics',
 ]
 
@@ -123,6 +131,7 @@ export const SPHERE_SKILLS = [
   'Java',
   'Python',
   'C#',
+  '.NET',
   'HTML',
   'CSS',
   'JavaScript',
@@ -132,6 +141,7 @@ export const SPHERE_SKILLS = [
   'DSA',
   'OOP',
   'OS',
+  'CN',
   'Databases',
   'MERN',
 ]
